@@ -19,12 +19,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .photo>*{position:relative;z-index:1}
 /* Dot grid that only exists inside a circle around the pointer. */
 .photo .reveal{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .45s;
-  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1px);background-size:24px 24px;
-  -webkit-mask-image:radial-gradient(190px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%);
-  mask-image:radial-gradient(190px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%)}
+  background-image:radial-gradient(rgba(255,255,255,.30) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(170px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%);
+  mask-image:radial-gradient(170px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%)}
 .photo.lit .reveal{opacity:1}
-@media(min-width:761px){.photo .reveal{-webkit-mask-image:radial-gradient(240px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%);
-  mask-image:radial-gradient(240px circle at var(--rx,50%) var(--ry,36%),#000 8%,transparent 70%)}}
 @media(prefers-reduced-motion:reduce){.photo .reveal{display:none}}
 .avatar-mask{width:172px;height:172px;border-radius:50%;overflow:hidden;margin:0 auto;box-shadow:0 0 0 4px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.5);cursor:zoom-in}
 .avatar{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
@@ -217,38 +215,30 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
   el.classList.add('hot');clearTimeout(el.to);el.to=setTimeout(()=>el.classList.remove('hot'),1400);}));
 
 /* Hero: a dot grid revealed in a circle that follows the pointer.
-   No pointer (phones, tablets) = the circle drifts on its own. */
+   Pointing devices only - there is nothing sensible to follow on a touch screen. */
 (function(){
-  const hero=document.querySelector('.photo'),rev=hero&&hero.querySelector('.reveal');
-  if(!hero||!rev||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const canHover=matchMedia('(hover:hover)').matches;
-  let tx=.5,ty=.36,ex=.5,ey=.36,drift=Math.random()*6.28,raf=null,touching=false;
+  const hero=document.querySelector('.photo');
+  if(!hero||!hero.querySelector('.reveal'))return;
+  if(!matchMedia('(hover:hover)').matches)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let tx=.5,ty=.36,ex=.5,ey=.36,raf=null;
   const aim=e=>{const r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;};
   function frame(){
-    if(!canHover&&!touching){drift+=.0032;tx=.5+Math.sin(drift)*.30;ty=.36+Math.cos(drift*.75)*.15;}
     ex+=(tx-ex)*.1;ey+=(ty-ey)*.1;
     hero.style.setProperty('--rx',(ex*100).toFixed(2)+'%');
     hero.style.setProperty('--ry',(ey*100).toFixed(2)+'%');
     raf=requestAnimationFrame(frame);
   }
-  const start=()=>{if(raf===null){raf=requestAnimationFrame(frame);}};
-  const stop=()=>{if(raf!==null){cancelAnimationFrame(raf);raf=null;}};
-  if(canHover){
-    // desktop: only runs while the pointer is over the hero
-    hero.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;
-      aim(e);ex=tx;ey=ty;hero.classList.add('lit');start();});
-    hero.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
-      aim(e);if(!hero.classList.contains('lit')){ex=tx;ey=ty;hero.classList.add('lit');}start();});
-    hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;
-      hero.classList.remove('lit');stop();});
-  }else{
-    hero.classList.add('lit');start();
-  }
-  // touch: the circle follows the finger
-  hero.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;
-    touching=true;aim(e);hero.classList.add('lit');start();});
-  hero.addEventListener('pointermove',e=>{if(touching&&e.pointerType!=='mouse')aim(e);});
-  ['pointerup','pointercancel'].forEach(t=>hero.addEventListener(t,()=>{touching=false;}));
+  const light=e=>{
+    aim(e);
+    if(!hero.classList.contains('lit')){ex=tx;ey=ty;hero.classList.add('lit');}
+    if(raf===null)raf=requestAnimationFrame(frame);
+  };
+  hero.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')light(e);});
+  hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')light(e);});
+  hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;
+    hero.classList.remove('lit');
+    if(raf!==null){cancelAnimationFrame(raf);raf=null;}});
 })();
 
 /* Marquee: JS drives the scroll so it can be dragged and flicked. No JS = CSS animation still runs. */

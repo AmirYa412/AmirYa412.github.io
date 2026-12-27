@@ -212,7 +212,8 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
   el.classList.add('hot');clearTimeout(el.to);el.to=setTimeout(()=>el.classList.remove('hot'),1400);}));
 
 /* Hero: a small network drifting in both top corners. How it reacts to the pointer
-   (or a finger) is picked at random on every load, never the same one twice in a row. */
+   (or a finger) is picked at random on every load, never the same one twice in a row.
+   Three points at a time glow green like passing tests; now and then one is red first. */
 (function(){
   const hero=document.querySelector('.photo'),cv=hero&&hero.querySelector('.net');
   if(!cv)return;
@@ -225,19 +226,34 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
   const pool=modes.filter(m=>m!==last),mode=pool[Math.floor(Math.random()*pool.length)];
   try{sessionStorage.setItem('net',mode);}catch(e){}
 
-  /* S: corner size, T: clock, h: how far the hover effect has faded in, px/py: eased pointer */
-  let W=0,S=0,T=20,h=0,over=false,finger=false,on=true,prev=0,px=0,py=0,tx=0,ty=0;
+  /* S: corner size, T: drift clock, C: colour clock, h: how far the hover effect has faded in, px/py: eased pointer */
+  let W=0,S=0,T=20,C=4,small=false,half=0,spots=[],h=0,over=false,finger=false,on=true,prev=0,px=0,py=0,tx=0,ty=0;
   const off=[];
-  const size=()=>{const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;S=cv.clientHeight;cv.width=W*r;cv.height=S*r;g.setTransform(r,0,0,r,0,0);};
   const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
-  const white=a=>'rgba(255,255,255,'+Math.min(1,a)+')';
+  function size(){
+    const r=Math.min(devicePixelRatio||1,2);
+    W=cv.clientWidth;S=cv.clientHeight;cv.width=W*r;cv.height=S*r;g.setTransform(r,0,0,r,0,0);
+    small=S<260;half=small?27:46;
+    /* points close enough to a corner to be seen clearly, dealt out to three glow slots */
+    spots=[[],[],[]];
+    for(let i=0,n=0;i<half*2;i++){
+      const x=1-hash(i,1)*1.05,y=hash(i,2)*1.05-.03;
+      if(x>.06&&x<.48&&y>.08&&Math.hypot(x,y)<.68)spots[n++%3].push(i);
+    }
+  }
+  const white=a=>'rgba(255,255,255,'+Math.min(1,a)*.5+')';
   const line=(a,b,o)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=white(o);g.stroke();};
   const dot=(x,y,r,o)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=white(o);g.fill();};
   function draw(dt){
-    const small=S<260,half=small?27:46,link=S*.27,reach=S*(finger?.62:.42),ease=k=>1-Math.exp(-dt*k),pts=[];
+    const link=S*.27,reach=S*(finger?.62:.42),ease=k=>1-Math.exp(-dt*k),pts=[];
     /* a finger hides what it touches, so the effect lingers after lifting */
     h+=((over?1:0)-h)*ease(finger&&!over?1.6:5);px+=(tx-px)*ease(14);py+=(ty-py)*ease(14);
-    T+=dt*(mode==='wake'?h*1.6:1);
+    T+=dt*(mode==='wake'?h*1.6:1);C+=dt;
+    const glow=[];
+    spots.forEach((own,s)=>{
+      const t=C+s*2,run=Math.floor(t/6),u=t-run*6,red=s===0&&run%2===1&&u<1.8;
+      glow[own[Math.floor(hash(run,s+5)*own.length)]]=[red?'240,95,95':'74,200,130',.9*Math.min(1,u/.5,(6-u)/1.2)];
+    });
     g.clearRect(0,0,W,S);g.lineWidth=1.2;
     for(let i=0;i<half*2;i++){
       const u=S*hash(i,1)*1.05;
@@ -260,7 +276,11 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
       pts.forEach(p=>{const d=Math.hypot(p[0]-px,p[1]-py);if(d<reach)line(me,p,(1-d/reach)*1.1*h);});
       dot(px,py,3*h,h);
     }
-    pts.forEach((p,i)=>dot(p[0],p[1],(small?1.5:2)+hash(i,5)*.9,1));
+    pts.forEach((p,i)=>{
+      const r=(small?1.5:2)+hash(i,5)*.9;
+      dot(p[0],p[1],r,1);
+      if(glow[i]){g.beginPath();g.arc(p[0],p[1],r+1,0,Math.PI*2);g.fillStyle='rgba('+glow[i]+')';g.fill();}
+    });
   }
   size();draw(0);
   addEventListener('resize',()=>{size();draw(0);});

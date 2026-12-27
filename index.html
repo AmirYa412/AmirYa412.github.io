@@ -231,15 +231,18 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
   try{sessionStorage.setItem('net',mode);}catch(e){}
   const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
 
+  /* the fixed base: points in and beside the corner that never drift, so the rest always has something to hold on to */
+  const BASE=[[0,0],[.19,.01],[.01,.19],[.12,.12]];
+
   /* foot: the footer element, only for the network that spills out of it */
   function network(cv,foot){
     if(!cv)return;
-    const g=cv.getContext('2d'),off=[];
+    const g=cv.getContext('2d'),off=[],bridges=new Map();
     /* S/H: canvas width and height, T: drift clock, C: colour clock, h: how far the hover effect has faded in, px/py: eased pointer */
     let S=0,H=0,T=20,C=4,small=false,count=0,first=0,spots=[],h=0,over=false,finger=false,on=true,prev=0,px=0,py=0,tx=0,ty=0;
     function size(){
       const r=Math.min(devicePixelRatio||1,2);
-      S=cv.clientWidth;H=cv.clientHeight;cv.width=S*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+      bridges.clear();S=cv.clientWidth;H=cv.clientHeight;cv.width=S*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
       small=S<260;first=foot?46:0;count=Math.round((small?27:46)*H/S);
       /* Three points at a time glow green like passing tests; now and then one is red first.
          Only points close enough to the corner to be seen clearly, dealt out to three slots. */
@@ -251,12 +254,28 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
     }
     const line=(a,b,rgb,o)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle='rgba('+rgb+','+Math.min(1,o)*.5+')';g.stroke();};
     const dot=(p,r,rgb,o)=>{g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle='rgba('+rgb+','+o+')';g.fill();};
-    function paint(pts,glow,rgb,reach){
-      const link=S*.27;
-      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-        const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);
-        if(d<link)line(pts[i],pts[j],rgb,.85*(1-d/link));
+    /* Close points are linked, fading with distance. On top of that the shortest set of lines that
+       joins every point never fades out, so the network stays in one piece. Those ease in and out
+       as the points drift, so none of them pops. Returns [from, to, strength]. */
+    function connect(pts,ease){
+      const n=pts.length,dist=(i,j)=>Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);
+      const near=pts.map((p,i)=>i?dist(0,i):0),from=pts.map(()=>0),joined=[true],keep=new Set(),links=[];
+      for(let k=1;k<n;k++){
+        let b=-1;
+        for(let i=1;i<n;i++)if(!joined[i]&&(b<0||near[i]<near[b]))b=i;
+        joined[b]=true;keep.add(Math.min(b,from[b])*n+Math.max(b,from[b]));
+        for(let i=1;i<n;i++)if(!joined[i]&&dist(b,i)<near[i]){near[i]=dist(b,i);from[i]=b;}
       }
+      keep.forEach(k=>{if(!bridges.has(k))bridges.set(k,0);});
+      bridges.forEach((v,k)=>{v+=((keep.has(k)?1:0)-v)*ease;if(v<.01&&!keep.has(k))bridges.delete(k);else bridges.set(k,v);});
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+        const o=Math.max(.85*(1-dist(i,j)/(S*.27)),.34*(bridges.get(i*n+j)||0));
+        if(o>0)links.push([i,j,o]);
+      }
+      return links;
+    }
+    function paint(pts,links,glow,rgb,reach){
+      links.forEach(([i,j,o])=>line(pts[i],pts[j],rgb,o));
       if(mode==='connect'&&h>.01){
         const me=[px,py];
         pts.forEach(p=>{const d=Math.hypot(p[0]-px,p[1]-py);if(d<reach)line(me,p,rgb,(1-d/reach)*1.1*h);});
@@ -288,12 +307,14 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
         o[0]+=(gx-o[0])*ease(7);o[1]+=(gy-o[1])*ease(7);
         pts.push([x+o[0],y+o[1]]);
       }
+      BASE.forEach(([x,y])=>pts.push([foot?x*S:S-x*S,foot?H-y*S:y*S]));
+      const links=connect(pts,dt?ease(3):1);
       g.clearRect(0,0,S,H);g.lineWidth=1.2;
-      if(!foot){paint(pts,glow,'255,255,255',reach);return;}
+      if(!foot){paint(pts,links,glow,'255,255,255',reach);return;}
       /* same points painted twice, clipped at the footer's top edge, so the colour flips right on it */
       const edge=H-foot.offsetHeight;
       [[0,edge,'0,0,0'],[edge,H-edge,'255,255,255']].forEach(([top,tall,rgb])=>{
-        g.save();g.beginPath();g.rect(0,top,S,tall);g.clip();paint(pts,glow,rgb,reach);g.restore();
+        g.save();g.beginPath();g.rect(0,top,S,tall);g.clip();paint(pts,links,glow,rgb,reach);g.restore();
       });
     }
     size();draw(0);

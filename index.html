@@ -17,16 +17,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .page{display:flex;flex-direction:column;min-height:100vh}
 .photo{position:relative;overflow:hidden;background:#000;padding:44px 20px 32px;text-align:center}
 .photo>*{position:relative;z-index:1}
-/* Canvas strip across the top, faded down to the two corners. */
-.photo .net{--s:clamp(190px,36vw,460px);position:absolute;top:0;left:0;z-index:0;pointer-events:none;width:100%;height:var(--s);
-  -webkit-mask-image:radial-gradient(circle at 0 0,#000 calc(var(--s)*.594),transparent var(--s)),radial-gradient(circle at 100% 0,#000 calc(var(--s)*.594),transparent var(--s));
-  mask-image:radial-gradient(circle at 0 0,#000 calc(var(--s)*.594),transparent var(--s)),radial-gradient(circle at 100% 0,#000 calc(var(--s)*.594),transparent var(--s))}
+/* Networks in two opposite corners, faded out away from the corner. The footer one reaches
+   a little way up onto the white, above the backgrounds but below the content. */
+.identity,.work,.links>*{position:relative;z-index:1}
+.net{--s:clamp(190px,36vw,460px);position:absolute;z-index:0;pointer-events:none;width:var(--s)}
+.photo .net{top:0;right:0;height:var(--s);
+  -webkit-mask-image:radial-gradient(circle at 100% 0,#000 calc(var(--s)*.594),transparent var(--s));
+  mask-image:radial-gradient(circle at 100% 0,#000 calc(var(--s)*.594),transparent var(--s))}
+.links .net{left:0;bottom:0;height:calc(100% + var(--s)*.24);
+  -webkit-mask-image:radial-gradient(ellipse 100% 100% at 0 100%,#000 62%,transparent);
+  mask-image:radial-gradient(ellipse 100% 100% at 0 100%,#000 62%,transparent)}
 .avatar-mask{width:172px;height:172px;border-radius:50%;overflow:hidden;margin:0 auto;box-shadow:0 0 0 4px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.5);cursor:zoom-in}
 .avatar{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .avatar-mask:hover .avatar,.avatar-mask:focus-within .avatar{transform:scale(1.16)}
 .photo-name{color:#fff;font-size:42px;font-weight:800;letter-spacing:-.02em;margin-top:18px}
 .photo-role{color:rgba(255,255,255,.85);font-size:17px;font-weight:600;margin-top:7px}
-.identity{background:#fff;padding:30px 22px 6px;text-align:center}
+.identity{padding:30px 22px 6px;text-align:center}
 .identity .about-label{margin:4px 0 14px}
 .about{color:#52525b;font-size:16.5px;text-align:left;margin:22px auto 0;max-width:420px}
 .about-2{margin-top:15px;margin-bottom:28px}
@@ -35,7 +41,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 .bico{width:18px;height:18px;flex:none}
 .btn:hover{background:#f4f4f5}
 .btn.primary{background:#18181b;color:#fff;border-color:#18181b}.btn.primary:hover{background:#27272a}
-.work{background:#fff;padding:6px 22px 34px}
+.work{padding:6px 22px 34px}
 .section-label{text-transform:uppercase;letter-spacing:.16em;font-size:16px;font-weight:700;color:#a1a1aa;text-align:center;margin:30px 0 16px}
 .job{border:1px solid #ececec;border-radius:14px;margin-bottom:10px;overflow:hidden;background:#fff;transition:border-color .15s,box-shadow .15s}
 .job[open]{border-color:#d4d4d8;box-shadow:0 4px 16px rgba(0,0,0,.05)}
@@ -50,7 +56,7 @@ summary::-webkit-details-marker{display:none}
 .chev{flex:none;color:#c4c4c8;font-size:22px;transition:transform .2s}
 .job[open] .chev{transform:rotate(90deg)}
 .jbody{padding:13px 18px 18px;background:#f4f4f6;border-top:1px solid #e6e6ea}
-.links{background:#000;padding:30px 18px 34px;text-align:center}
+.links{position:relative;background:#000;padding:30px 18px 34px;text-align:center}
 .links .email{display:inline-flex;align-items:center;gap:9px;text-transform:uppercase;letter-spacing:.16em;color:#fff;font-size:16px;font-weight:700;text-decoration:none}
 .links .email:hover{color:#d4d4d8}
 .links .mail-ico{width:16px;height:16px;flex:none}
@@ -72,7 +78,7 @@ summary::-webkit-details-marker{display:none}
   .photo-name{font-size:56px;letter-spacing:-.025em;margin-top:22px}
   .photo-role{font-size:22px;margin-top:8px}
 
-  .identity{grid-area:identity;background:#fff;text-align:left;
+  .identity{grid-area:identity;text-align:left;
     padding:62px clamp(24px,2.5vw,48px) 62px clamp(30px,6vw,140px)}
   .identity .about-label{margin:0 0 22px}
   .about{color:#52525b;font-size:17.5px;max-width:none;margin-top:26px}
@@ -80,7 +86,7 @@ summary::-webkit-details-marker{display:none}
   .btns{max-width:440px;margin:0;gap:12px}
   .btns .btn{font-size:17px;padding:15px 14px}
 
-  .work{grid-area:work;background:#fff;
+  .work{grid-area:work;
     padding:62px clamp(30px,6vw,140px) 62px clamp(24px,2.5vw,48px)}
   .section-label{text-align:left;font-size:21px;letter-spacing:.18em;margin:0 0 22px}
   .job{border-radius:16px;margin-bottom:13px}
@@ -203,7 +209,7 @@ summary:focus-visible{outline:2px solid #18181b;outline-offset:-2px;border-radiu
       <span class="chev" aria-hidden="true">&rsaquo;</span></summary>
       <div class="jbody"><p class="jdesc">Software agency that designs and builds web and mobile apps for startups and established companies, taking products from idea to launch. My internship there covered manual, mobile and performance testing across client projects.</p><ul class="tags"><li>Manual testing</li><li>Web &amp; Mobile</li><li>Performance testing</li></ul></div></details>
   </div>
-  <div class="links">
+  <div class="links"><canvas class="net" aria-hidden="true"></canvas>
     <a class="email" href="mailto:amirya412@gmail.com"><svg class="mail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3 7 9 6 9-6"/></svg>amirya412@gmail.com</a>
     <div class="social"><a href="https://github.com/AmirYa412" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.5 11.5 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a><span class="dot">·</span><a href="https://www.linkedin.com/in/amir-yamin-059134b5/" target="_blank" rel="noopener"><svg class="bi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.848 3.37-1.848 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>LinkedIn</a></div>
   </div>
@@ -211,97 +217,111 @@ summary:focus-visible{outline:2px solid #18181b;outline-offset:-2px;border-radiu
 document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;
   el.classList.add('hot');clearTimeout(el.to);el.to=setTimeout(()=>el.classList.remove('hot'),1400);}));
 
-/* Hero: a small network drifting in both top corners. How it reacts to the pointer
-   (or a finger) is picked at random on every load, never the same one twice in a row.
-   Three points at a time glow green like passing tests; now and then one is red first. */
+/* Two small networks: top right of the hero, and bottom left where the lines spill out of
+   the footer and flip from white to black on its edge. How they react to a nearby pointer
+   (or finger) is picked at random on every load, never the same one twice in a row. */
 (function(){
-  const hero=document.querySelector('.photo'),cv=hero&&hero.querySelector('.net');
-  if(!cv)return;
-  const g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const modes=['connect','push','pull','depth'];
+  const page=document.querySelector('.page'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const modes=['connect','push','pull'];
   /* 'wake' is frozen until hovered, which would just look broken without a pointer */
   if(matchMedia('(hover:hover)').matches)modes.push('wake');
   let last=null;
   try{last=sessionStorage.getItem('net');}catch(e){}
   const pool=modes.filter(m=>m!==last),mode=pool[Math.floor(Math.random()*pool.length)];
   try{sessionStorage.setItem('net',mode);}catch(e){}
-
-  /* S: corner size, T: drift clock, C: colour clock, h: how far the hover effect has faded in, px/py: eased pointer */
-  let W=0,S=0,T=20,C=4,small=false,half=0,spots=[],h=0,over=false,finger=false,on=true,prev=0,px=0,py=0,tx=0,ty=0;
-  const off=[];
   const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
-  function size(){
-    const r=Math.min(devicePixelRatio||1,2);
-    W=cv.clientWidth;S=cv.clientHeight;cv.width=W*r;cv.height=S*r;g.setTransform(r,0,0,r,0,0);
-    small=S<260;half=small?27:46;
-    /* points close enough to a corner to be seen clearly, dealt out to three glow slots */
-    spots=[[],[],[]];
-    for(let i=0,n=0;i<half*2;i++){
-      const x=1-hash(i,1)*1.05,y=hash(i,2)*1.05-.03;
-      if(x>.06&&x<.48&&y>.08&&Math.hypot(x,y)<.68)spots[n++%3].push(i);
-    }
-  }
-  const white=a=>'rgba(255,255,255,'+Math.min(1,a)*.5+')';
-  const line=(a,b,o)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=white(o);g.stroke();};
-  const dot=(x,y,r,o)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=white(o);g.fill();};
-  function draw(dt){
-    const link=S*.27,reach=S*(finger?.62:.42),ease=k=>1-Math.exp(-dt*k),pts=[];
-    /* a finger hides what it touches, so the effect lingers after lifting */
-    h+=((over?1:0)-h)*ease(finger&&!over?1.6:5);px+=(tx-px)*ease(14);py+=(ty-py)*ease(14);
-    T+=dt*(mode==='wake'?h*1.6:1);C+=dt;
-    const glow=[];
-    spots.forEach((own,s)=>{
-      const t=C+s*2,run=Math.floor(t/6),u=t-run*6,red=s===0&&run%2===1&&u<1.8;
-      glow[own[Math.floor(hash(run,s+5)*own.length)]]=[red?'240,95,95':'74,200,130',.9*Math.min(1,u/.5,(6-u)/1.2)];
-    });
-    g.clearRect(0,0,W,S);g.lineWidth=1.2;
-    for(let i=0;i<half*2;i++){
-      const u=S*hash(i,1)*1.05;
-      const x=(i<half?W-S+u:S-u)+Math.sin(T*(.25+hash(i,3)*.3)+i)*S*.06;
-      const y=S*(hash(i,2)*1.05-.03)+Math.cos(T*(.22+hash(i,4)*.3)+i*2)*S*.06;
-      const o=off[i]||(off[i]=[0,0]),dx=x-px,dy=y-py,d=Math.hypot(dx,dy)||1,f=Math.max(0,1-d/reach)*h;
-      let gx=0,gy=0;
-      if(mode==='push'){gx=dx/d*f*S*.2;gy=dy/d*f*S*.2;}
-      if(mode==='pull'){gx=-dx*f*.65;gy=-dy*f*.65;}
-      if(mode==='depth'){const z=(.25+hash(i,6)*.75)*h;gx=-Math.max(-S,Math.min(S,px-W/2))*.1*z;gy=-(py-S/2)*.16*z;}
-      o[0]+=(gx-o[0])*ease(7);o[1]+=(gy-o[1])*ease(7);
-      pts.push([x+o[0],y+o[1]]);
-    }
-    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
-      const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);
-      if(d<link)line(pts[i],pts[j],.85*(1-d/link));
-    }
-    if(mode==='connect'&&h>.01){
-      const me=[px,py];
-      pts.forEach(p=>{const d=Math.hypot(p[0]-px,p[1]-py);if(d<reach)line(me,p,(1-d/reach)*1.1*h);});
-      dot(px,py,3*h,h);
-    }
-    pts.forEach((p,i)=>{
-      const r=(small?1.5:2)+hash(i,5)*.9;
-      dot(p[0],p[1],r,1);
-      if(glow[i]){g.beginPath();g.arc(p[0],p[1],r+1,0,Math.PI*2);g.fillStyle='rgba('+glow[i]+')';g.fill();}
-    });
-  }
-  size();draw(0);
-  addEventListener('resize',()=>{size();draw(0);});
-  if(still)return;
 
-  const aim=(p,f)=>{
-    const b=cv.getBoundingClientRect();tx=p.clientX-b.left;ty=p.clientY-b.top;
-    if(!over&&h<.05){px=tx;py=ty;}
-    over=true;finger=f;
-  };
-  hero.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')aim(e,false);});
-  hero.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')over=false;});
-  /* passive touch events keep firing while the page scrolls, so scrolling is never blocked */
-  ['touchstart','touchmove'].forEach(t=>hero.addEventListener(t,e=>aim(e.touches[0],true),{passive:true}));
-  ['touchend','touchcancel'].forEach(t=>hero.addEventListener(t,()=>{over=false;}));
-  new IntersectionObserver(es=>{on=es[es.length-1].isIntersecting;}).observe(cv);
-  requestAnimationFrame(function loop(ms){
-    const dt=Math.min(.05,(ms-prev)/1000);prev=ms;
-    if(on)draw(dt);
-    requestAnimationFrame(loop);
-  });
+  /* foot: the footer element, only for the network that spills out of it */
+  function network(cv,foot){
+    if(!cv)return;
+    const g=cv.getContext('2d'),off=[];
+    /* S/H: canvas width and height, T: drift clock, C: colour clock, h: how far the hover effect has faded in, px/py: eased pointer */
+    let S=0,H=0,T=20,C=4,small=false,count=0,first=0,spots=[],h=0,over=false,finger=false,on=true,prev=0,px=0,py=0,tx=0,ty=0;
+    function size(){
+      const r=Math.min(devicePixelRatio||1,2);
+      S=cv.clientWidth;H=cv.clientHeight;cv.width=S*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+      small=S<260;first=foot?46:0;count=Math.round((small?27:46)*H/S);
+      /* Three points at a time glow green like passing tests; now and then one is red first.
+         Only points close enough to the corner to be seen clearly, dealt out to three slots. */
+      spots=foot?[]:[[],[],[]];
+      if(!foot)for(let i=0,n=0;i<count;i++){
+        const x=1-hash(i,1)*1.05,y=hash(i,2)*1.05-.03;
+        if(x>.06&&x<.5&&y>.08&&Math.hypot(x,y)<.75)spots[n++%3].push(i);
+      }
+    }
+    const line=(a,b,rgb,o)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle='rgba('+rgb+','+Math.min(1,o)*.5+')';g.stroke();};
+    const dot=(p,r,rgb,o)=>{g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle='rgba('+rgb+','+o+')';g.fill();};
+    function paint(pts,glow,rgb,reach){
+      const link=S*.27;
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]);
+        if(d<link)line(pts[i],pts[j],rgb,.85*(1-d/link));
+      }
+      if(mode==='connect'&&h>.01){
+        const me=[px,py];
+        pts.forEach(p=>{const d=Math.hypot(p[0]-px,p[1]-py);if(d<reach)line(me,p,rgb,(1-d/reach)*1.1*h);});
+        dot(me,3*h,rgb,h*.5);
+      }
+      pts.forEach((p,i)=>{
+        const r=(small?1.5:2)+hash(first+i,5)*.9;
+        dot(p,r,rgb,.5);
+        if(glow[i])dot(p,r+1,glow[i][0],glow[i][1]);
+      });
+    }
+    function draw(dt){
+      const reach=S*(finger?.62:.42),ease=k=>1-Math.exp(-dt*k),pts=[],glow=[];
+      /* a finger hides what it touches, so the effect lingers after lifting */
+      h+=((over?1:0)-h)*ease(finger&&!over?1.6:5);px+=(tx-px)*ease(14);py+=(ty-py)*ease(14);
+      T+=dt*(mode==='wake'?h*1.6:1);C+=dt;
+      spots.forEach((own,s)=>{
+        const t=C+s*2,run=Math.floor(t/6),u=t-run*6,red=s===0&&run%2===1&&u<1.8;
+        glow[own[Math.floor(hash(run,s+5)*own.length)]]=[red?'240,95,95':'74,200,130',.9*Math.min(1,u/.5,(6-u)/1.2)];
+      });
+      for(let n=0;n<count;n++){
+        const i=first+n,u=S*hash(i,1)*1.05;
+        const x=(foot?S-u:u)+Math.sin(T*(.25+hash(i,3)*.3)+i)*S*.06;
+        const y=H*(hash(i,2)*1.05-.03)+Math.cos(T*(.22+hash(i,4)*.3)+i*2)*S*.06;
+        const o=off[n]||(off[n]=[0,0]),dx=x-px,dy=y-py,d=Math.hypot(dx,dy)||1,f=Math.max(0,1-d/reach)*h;
+        let gx=0,gy=0;
+        if(mode==='push'){gx=dx/d*f*S*.2;gy=dy/d*f*S*.2;}
+        if(mode==='pull'){gx=-dx*f*.65;gy=-dy*f*.65;}
+        o[0]+=(gx-o[0])*ease(7);o[1]+=(gy-o[1])*ease(7);
+        pts.push([x+o[0],y+o[1]]);
+      }
+      g.clearRect(0,0,S,H);g.lineWidth=1.2;
+      if(!foot){paint(pts,glow,'255,255,255',reach);return;}
+      /* same points painted twice, clipped at the footer's top edge, so the colour flips right on it */
+      const edge=H-foot.offsetHeight;
+      [[0,edge,'0,0,0'],[edge,H-edge,'255,255,255']].forEach(([top,tall,rgb])=>{
+        g.save();g.beginPath();g.rect(0,top,S,tall);g.clip();paint(pts,glow,rgb,reach);g.restore();
+      });
+    }
+    size();draw(0);
+    addEventListener('resize',()=>{size();draw(0);});
+    if(still)return;
+
+    /* only a pointer on or right next to this network counts */
+    const aim=(p,f)=>{
+      const b=cv.getBoundingClientRect(),x=p.clientX-b.left,y=p.clientY-b.top,m=S*.1;
+      if(x<-m||x>S+m||y<-m||y>H+m){over=false;return;}
+      tx=x;ty=y;
+      if(!over&&h<.05){px=tx;py=ty;}
+      over=true;finger=f;
+    };
+    page.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')aim(e,false);});
+    page.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')over=false;});
+    /* passive touch events keep firing while the page scrolls, so scrolling is never blocked */
+    ['touchstart','touchmove'].forEach(t=>page.addEventListener(t,e=>aim(e.touches[0],true),{passive:true}));
+    ['touchend','touchcancel'].forEach(t=>page.addEventListener(t,()=>{over=false;}));
+    new IntersectionObserver(es=>{on=es[es.length-1].isIntersecting;}).observe(cv);
+    requestAnimationFrame(function loop(ms){
+      const dt=Math.min(.05,(ms-prev)/1000);prev=ms;
+      if(on)draw(dt);
+      requestAnimationFrame(loop);
+    });
+  }
+  network(document.querySelector('.photo .net'));
+  network(document.querySelector('.links .net'),document.querySelector('.links'));
 })();
 
 /* Marquee: JS drives the scroll so it can be dragged and flicked. No JS = CSS animation still runs. */

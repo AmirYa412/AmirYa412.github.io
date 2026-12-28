@@ -223,8 +223,6 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
 (function(){
   const page=document.querySelector('.page'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const modes=['connect','push','pull'];
-  /* 'wake' is frozen until hovered, which would just look broken without a pointer */
-  if(matchMedia('(hover:hover)').matches)modes.push('wake');
   let last=null;
   try{last=sessionStorage.getItem('net');}catch(e){}
   const pool=modes.filter(m=>m!==last),mode=pool[Math.floor(Math.random()*pool.length)];
@@ -291,7 +289,7 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
       const reach=S*(finger?.62:.42),ease=k=>1-Math.exp(-dt*k),pts=[],glow=[];
       /* a finger hides what it touches, so the effect lingers after lifting */
       h+=((over?1:0)-h)*ease(finger&&!over?1.6:5);px+=(tx-px)*ease(14);py+=(ty-py)*ease(14);
-      T+=dt*(mode==='wake'?h*1.6:1);C+=dt;
+      T+=dt;C+=dt;
       spots.forEach((own,s)=>{
         const t=C+s*2,run=Math.floor(t/6),u=t-run*6,red=s===0&&run%2===1&&u<1.8;
         glow[own[Math.floor(hash(run,s+5)*own.length)]]=[red?'240,95,95':'74,200,130',.9*Math.min(1,u/.5,(6-u)/1.2)];

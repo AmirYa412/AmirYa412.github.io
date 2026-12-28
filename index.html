@@ -222,7 +222,7 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
    (or finger) is picked at random on every load, never the same one twice in a row. */
 (function(){
   const page=document.querySelector('.page'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const modes=['connect','push','pull'];
+  const modes=['connect','push','pull','glow'];
   let last=null;
   try{last=sessionStorage.getItem('net');}catch(e){}
   const pool=modes.filter(m=>m!==last),mode=pool[Math.floor(Math.random()*pool.length)];
@@ -250,7 +250,7 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
         if(x>.06&&x<.5&&y>.08&&Math.hypot(x,y)<.75)spots[n++%3].push(i);
       }
     }
-    const line=(a,b,rgb,o)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle='rgba('+rgb+','+Math.min(1,o)*.5+')';g.stroke();};
+    const line=(a,b,rgb,o,lit=0)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle='rgba('+rgb+','+Math.min(1,Math.min(1,o)*.5*(1+lit*1.6))+')';g.stroke();};
     const dot=(p,r,rgb,o)=>{g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle='rgba('+rgb+','+o+')';g.fill();};
     /* Close points are linked, fading with distance. On top of that the shortest set of lines that
        joins every point never fades out, so the network stays in one piece. Those ease in and out
@@ -273,7 +273,9 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
       return links;
     }
     function paint(pts,links,glow,rgb,reach){
-      links.forEach(([i,j,o])=>line(pts[i],pts[j],rgb,o));
+      /* glow: whatever is near the pointer gets brighter, nothing moves */
+      const lit=(x,y)=>mode==='glow'?Math.max(0,1-Math.hypot(x-px,y-py)/reach)*h:0;
+      links.forEach(([i,j,o])=>line(pts[i],pts[j],rgb,o,lit((pts[i][0]+pts[j][0])/2,(pts[i][1]+pts[j][1])/2)));
       if(mode==='connect'&&h>.01){
         const me=[px,py];
         pts.forEach(p=>{const d=Math.hypot(p[0]-px,p[1]-py);if(d<reach)line(me,p,rgb,(1-d/reach)*1.1*h);});
@@ -281,7 +283,7 @@ document.querySelectorAll('.gchip').forEach(el=>el.addEventListener('pointerdown
       }
       pts.forEach((p,i)=>{
         const r=(small?1.5:2)+hash(first+i,5)*.9;
-        dot(p,r,rgb,.5);
+        dot(p,r,rgb,.5+.5*lit(p[0],p[1]));
         if(glow[i])dot(p,r+1,glow[i][0],glow[i][1]);
       });
     }
